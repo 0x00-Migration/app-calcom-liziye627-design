@@ -35,12 +35,19 @@ async function* concatFiles(files) {
   }
 }
 
+async function bundleFingerprint(files) {
+  const hash = crypto.createHash('sha256');
+  for (const file of files) {
+    const stat = await fs.stat(file);
+    hash.update(path.basename(file));
+    hash.update(String(stat.size));
+    hash.update(String(stat.mtimeMs));
+  }
+  return hash.digest('hex');
+}
+
 async function extractBundle(prefix, destination) {
   const marker = path.join(destination, '.extracted');
-  if (await fs.access(marker).then(() => true, () => false)) return;
-
-  await fs.rm(destination, { recursive: true, force: true });
-  await fs.mkdir(destination, { recursive: true });
   const entries = await fs.readdir(assetsDir);
   const parts = entries.filter((name) => name.startsWith(`${prefix}.tar.gz.part`)).sort();
   const single = `${prefix}.tar.gz`;
@@ -49,14 +56,18 @@ async function extractBundle(prefix, destination) {
     : entries.includes(single)
       ? [path.join(assetsDir, single)]
       : [];
-
   if (files.length === 0) throw new Error(`Missing bundled asset: ${prefix}`);
+  const fingerprint = await bundleFingerprint(files);
+  if (await fs.readFile(marker, 'utf8').then((value) => value.trim() === fingerprint, () => false)) return;
+
+  await fs.rm(destination, { recursive: true, force: true });
+  await fs.mkdir(destination, { recursive: true });
   await pipeline(
     Readable.from(concatFiles(files)),
     zlib.createGunzip(),
     tar.x({ cwd: destination, strict: true }),
   );
-  await fs.writeFile(marker, 'ok\n');
+  await fs.writeFile(marker, `${fingerprint}\n`);
 }
 
 async function ensureSecrets() {
@@ -90,6 +101,17 @@ function run(command, args, options = {}) {
     child.on('exit', (code, signal) => {
       if (code === 0) resolve();
       else reject(new Error(`${command} exited with code ${code ?? signal}`));
+    });
+  });
+}
+
+async function waitForExit(child, timeoutMs = 10_000) {
+  if (!child || child.exitCode !== null) return;
+  await new Promise((resolve) => {
+    const timer = setTimeout(resolve, timeoutMs);
+    child.once('exit', () => {
+      clearTimeout(timer);
+      resolve();
     });
   });
 }
@@ -172,6 +194,7 @@ export async function stopRuntime() {
   if (stopping) return;
   stopping = true;
   if (nextProcess && nextProcess.exitCode === null) nextProcess.kill('SIGTERM');
+  await waitForExit(nextProcess);
   const binDir = path.join(postgresDir, 'native', 'bin');
   if (await fs.access(path.join(pgDataDir, 'postmaster.pid')).then(() => true, () => false)) {
     await run(path.join(binDir, 'pg_ctl'), ['-D', pgDataDir, '-m', 'fast', '-w', 'stop']).catch((error) => {
@@ -179,6 +202,3 @@ export async function stopRuntime() {
     });
   }
 }
-
-process.on('SIGTERM', () => { void stopRuntime(); });
-process.on('SIGINT', () => { void stopRuntime(); });

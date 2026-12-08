@@ -36,7 +36,8 @@ export async function proxyRequest(request, upstreamPort) {
     upstream = await fetch(targetUrl, {
       method,
       headers: forwardHeaders,
-      body: hasBody ? await request.arrayBuffer() : undefined,
+      body: hasBody ? request.body : undefined,
+      duplex: 'half',
       redirect: 'manual',
     });
   } catch (error) {

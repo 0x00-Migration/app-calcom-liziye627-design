@@ -20,6 +20,8 @@ All mutable state lives under `ACDE_APP_DATA`:
 
 Closing the last window stops the backend and its child processes. Reopening the app reuses the same database and secrets.
 
+The extracted runtime is tagged with a fingerprint derived from the bundled parts. When a new package is installed, the runtime is refreshed automatically while PostgreSQL data and secrets are preserved. Bundle parts are limited to 50 MB, request bodies are proxied as streams, and shutdown waits for Next.js to exit before stopping PostgreSQL.
+
 ## Network behavior
 
 The gateway listens only through Dopame's backend socket. PostgreSQL and Next.js bind to loopback ports chosen from the backend PID. The public app origin is `http://acde.local`, matching Dopame's page origin, so NextAuth callbacks and booking URLs opened in a second window stay inside the app.
