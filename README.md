@@ -50,12 +50,13 @@ Full evidence is in `docs/core-acceptance.md` and `docs/images/`.
 
 ## New features
 
-None. This submission focuses on a complete, persistent migration of the required core features.
+- **Dopame helper toolbar:** quick access to event types, availability, bookings and manager actions.
+- **Manager actions:** runtime status, event type listing/creation, availability schedule creation and booking listing.
 
 ## Manager AI
 
 - **Operable:** the upstream UI uses named form fields, buttons, links and dialogs. The gateway health state is exposed as text.
-- **Callable:** no `acde:actions` functions are declared in this submission; the manager operates the app through its accessible UI controls.
+- **Callable:** `get_status`, `list_event_types`, `create_event_type`, `create_availability_schedule` and `list_bookings`.
 
 ## AI tools
 
