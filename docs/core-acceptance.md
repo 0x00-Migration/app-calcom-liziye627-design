@@ -1,7 +1,7 @@
 # Cal.diy core acceptance
 
 Date: 2026-12-07  
-Runtime: Linux x86_64, acdev 1.2.3 contract level 1  
+Runtime: Linux x86_64, acdev 1.2.3-ces.2 contract level 1
 Upstream: `calcom/cal.diy@ae027bb70e694e2d2c44569f398d6cbcee0389b1`
 
 ## Setup and persistence
@@ -16,20 +16,20 @@ Upstream: `calcom/cal.diy@ae027bb70e694e2d2c44569f398d6cbcee0389b1`
 
 ## Booking flow
 
-1. Opened `/admin/consult` in a second browser tab.
+1. Opened `http://acde.local/admin/consult` in a second browser tab.
 2. Selected 2026-12-08 17:00 Asia/Shanghai.
-3. Booked as `guest@example.com` with note `请确认项目范围和时间安排。`.
-4. Confirmed the success page and found the booking in `/bookings/upcoming`.
-5. Rescheduled the booking to 17:30 with reason `时间调整`.
-6. Confirmed the new time and the original booking link on the success page.
-7. Cancelled the rescheduled booking with reason `测试取消流程`.
-8. Confirmed the page changed to `此活动已取消`.
+3. Booked as `guest@example.com` with note `Please confirm project scope.`.
+4. Confirmed the success page and found booking `d1igBXcKPVD1d89c4a5mjv` in `/bookings/upcoming`.
+5. Rescheduled the booking to 17:30 with reason `Time adjustment`.
+6. Confirmed the new booking UID `1SpsicV1knMx2oEnAHWkPf` and the original booking link on the success page.
+7. Cancelled the rescheduled booking with reason `Test cancellation`.
+8. Confirmed the page changed to `This event is canceled`.
 
 ## Evidence
 
-- Event type list after restart: `docs/images/calcom-event-types.png`
+- Event type list on the final `http://acde.local` build: `docs/images/calcom-event-types-acde-local.png`
 - Health endpoint returned `ready: true` with the selected Next.js and PostgreSQL ports.
-- No browser console errors were observed during the flow; only upstream deprecation/telemetry warnings.
+- The final booking, reschedule and cancellation flow completed on `http://acde.local`; only upstream favicon/logo 404s and deprecation/telemetry warnings were observed.
 
 ## Known limitations
 

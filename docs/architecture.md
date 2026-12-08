@@ -22,4 +22,4 @@ Closing the last window stops the backend and its child processes. Reopening the
 
 ## Network behavior
 
-The gateway listens only through Dopame's backend socket. PostgreSQL and Next.js bind to loopback ports chosen from the backend PID. The public app origin remains `http://localhost:3000`, which Dopame routes back to the gateway, so booking URLs opened in a second window stay inside the app.
+The gateway listens only through Dopame's backend socket. PostgreSQL and Next.js bind to loopback ports chosen from the backend PID. The public app origin is `http://acde.local`, matching Dopame's page origin, so NextAuth callbacks and booking URLs opened in a second window stay inside the app.

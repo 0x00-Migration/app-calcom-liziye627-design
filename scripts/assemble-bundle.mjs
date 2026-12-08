@@ -29,7 +29,10 @@ await fs.mkdir(assets, { recursive: true });
 await fs.cp(standalone, staging, { recursive: true, dereference: true });
 await fs.cp(staticDir, path.join(staging, 'apps', 'web', '.next', 'static'), { recursive: true });
 await fs.cp(publicDir, path.join(staging, 'apps', 'web', 'public'), { recursive: true });
-await fs.cp(prismaDir, path.join(staging, 'packages', 'prisma'), { recursive: true });
+await fs.cp(prismaDir, path.join(staging, 'packages', 'prisma'), {
+  recursive: true,
+  filter: (source) => !source.split(path.sep).includes('node_modules'),
+});
 await fs.mkdir(path.join(staging, 'node', 'bin'), { recursive: true });
 await fs.copyFile(nodeBinary, path.join(staging, 'node', 'bin', 'node'));
 await fs.chmod(path.join(staging, 'node', 'bin', 'node'), 0o755);
