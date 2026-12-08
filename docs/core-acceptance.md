@@ -1,7 +1,7 @@
 # Cal.diy core acceptance
 
 Date: 2026-12-07  
-Runtime: Linux x86_64, acdev 1.2.3-ces.2 contract level 1
+Runtime: Linux x86_64, acdev 1.2.3-ces.7 contract level 1
 Upstream: `calcom/cal.diy@ae027bb70e694e2d2c44569f398d6cbcee0389b1`
 
 ## Setup and persistence
