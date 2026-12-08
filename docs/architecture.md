@@ -20,7 +20,7 @@ All mutable state lives under `ACDE_APP_DATA`:
 
 Closing the last window stops the backend and its child processes. Reopening the app reuses the same database and secrets.
 
-The extracted runtime is tagged with a fingerprint derived from the bundled parts. When a new package is installed, the runtime is refreshed automatically while PostgreSQL data and secrets are preserved. Bundle parts are limited to 50 MB, request bodies are proxied as streams, and shutdown waits for Next.js to exit before stopping PostgreSQL.
+The extracted runtime is tagged with a fingerprint derived from the bundled parts. When a new package is installed, the runtime is refreshed automatically while PostgreSQL data and secrets are preserved. Bundle parts are limited to 50 MB, browser source maps are omitted to reduce package size, request bodies are proxied as streams, and shutdown waits for Next.js to exit before stopping PostgreSQL.
 
 ## Network behavior
 

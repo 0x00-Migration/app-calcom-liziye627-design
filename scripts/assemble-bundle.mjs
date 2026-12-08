@@ -26,9 +26,10 @@ const chunkSize = 50 * 1024 * 1024;
 await fs.rm(staging, { recursive: true, force: true });
 await fs.mkdir(staging, { recursive: true });
 await fs.mkdir(assets, { recursive: true });
-await fs.cp(standalone, staging, { recursive: true, dereference: true });
-await fs.cp(staticDir, path.join(staging, 'apps', 'web', '.next', 'static'), { recursive: true });
-await fs.cp(publicDir, path.join(staging, 'apps', 'web', 'public'), { recursive: true });
+const withoutSourceMaps = (source) => !source.endsWith('.map');
+await fs.cp(standalone, staging, { recursive: true, dereference: true, filter: withoutSourceMaps });
+await fs.cp(staticDir, path.join(staging, 'apps', 'web', '.next', 'static'), { recursive: true, filter: withoutSourceMaps });
+await fs.cp(publicDir, path.join(staging, 'apps', 'web', 'public'), { recursive: true, filter: withoutSourceMaps });
 await fs.cp(prismaDir, path.join(staging, 'packages', 'prisma'), {
   recursive: true,
   filter: (source) => !source.split(path.sep).includes('node_modules'),
