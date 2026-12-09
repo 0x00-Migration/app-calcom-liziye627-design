@@ -9,6 +9,7 @@ import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 import * as tar from 'tar';
+import { beginPhase, endPhase, markReady } from './status.js';
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const assetsDir = [
@@ -181,12 +182,25 @@ async function startNext(secrets) {
 export async function startRuntime() {
   if (stopping) throw new Error('Runtime is shutting down');
   await fs.mkdir(dataDir, { recursive: true });
+  beginPhase('extract-calcom');
   await extractBundle('calcom-bundle', calcomDir);
+  endPhase();
+  beginPhase('extract-postgres');
   await extractBundle('postgres-bundle', postgresDir);
+  endPhase();
+  beginPhase('database-template');
   await copyDatabaseTemplate();
+  endPhase();
+  beginPhase('prepare-secrets');
   const secrets = await ensureSecrets();
+  endPhase();
+  beginPhase('postgres');
   await startPostgres();
+  endPhase();
+  beginPhase('nextjs');
   await startNext(secrets);
+  endPhase();
+  markReady();
   return { nextPort, pgPort, calcomDir, dataDir };
 }
 

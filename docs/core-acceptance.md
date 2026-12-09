@@ -31,6 +31,12 @@ Upstream: `calcom/cal.diy@ae027bb70e694e2d2c44569f398d6cbcee0389b1`
 - Health endpoint returned `ready: true` with the selected Next.js and PostgreSQL ports.
 - The final booking, reschedule and cancellation flow completed on `http://acde.local`; only upstream favicon/logo 404s and deprecation/telemetry warnings were observed.
 
+## Automated acceptance
+
+- `/api/dopame/status` reports extraction, database template, PostgreSQL and Next.js phases with timing.
+- `/__status` and `/__acceptance` are served by the backend.
+- `scripts/e2e.mjs` passed 7/7 checks before and after restart: readiness, phases, pages, authentication, event type creation/listing, availability creation and booking listing.
+
 ## Known limitations
 
 - Email delivery is not configured; confirmation is shown in the app as required by the core checklist.

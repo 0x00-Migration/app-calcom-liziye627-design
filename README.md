@@ -51,7 +51,9 @@ Full evidence is in `docs/core-acceptance.md` and `docs/images/`.
 ## New features
 
 - **Dopame helper toolbar:** quick access to event types, availability, bookings and manager actions.
+- **Runtime status and acceptance pages:** `/__status` shows startup phases and health; `/__acceptance` provides the core checklist.
 - **Manager actions:** runtime status, event type listing/creation, availability schedule creation and booking listing.
+- **API E2E:** `scripts/e2e.mjs` verifies login, event types, availability and bookings with a non-zero failure exit code.
 
 ## Manager AI
 
@@ -69,6 +71,12 @@ Validated with acdev `1.2.3-ces.7`.
 ```bash
 acdev check --platform linux
 acdev build
+```
+
+Against a running instance with a verified account:
+
+```bash
+E2E_EMAIL=you@example.com E2E_PASSWORD=... BASE_URL=http://127.0.0.1:3000 node scripts/e2e.mjs
 ```
 
 The package targets Linux x86_64. Email delivery is not configured; booking confirmation is displayed in the app as required by the checklist.
