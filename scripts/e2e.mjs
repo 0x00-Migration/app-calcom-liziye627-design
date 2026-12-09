@@ -60,7 +60,10 @@ pass('startup phases');
 
 assert.equal((await request('/__acceptance')).status, 200);
 assert.equal((await request('/__status')).status, 200);
-pass('built-in acceptance and status pages');
+const logs = await request('/__logs');
+assert.equal(logs.status, 200);
+assert.ok(logs.text.length > 0);
+pass('built-in acceptance, status and logs pages');
 
 const csrf = (await request('/api/auth/csrf')).json.csrfToken;
 const login = await request('/api/auth/callback/credentials', {

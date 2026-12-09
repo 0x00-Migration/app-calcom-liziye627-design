@@ -43,7 +43,8 @@ export function toolbarScript() {
       }
     };
     window.__dopameActions = handlers;
-    import('acde:actions').then(({actions}) => { for (const [name,handler] of Object.entries(handlers)) actions.handle(name,handler); }).catch(() => {});
+    const actionNames = ['get_status','list_event_types','create_event_type','create_availability_schedule','list_bookings','get_booking_details','list_available_slots','create_booking','reschedule_booking','cancel_booking'];
+    import('acde:actions').then(({actions}) => { for (const name of actionNames) actions.handle(name,handlers[name]); }).catch(() => {});
     const items = menu.querySelectorAll('button');
     items[0].onclick = async () => { try { console.log(await handlers.list_event_types()); } catch(e) { console.error(e); } };
     items[1].onclick = async () => { const title=prompt('Event title'); const slug=prompt('Event slug'); if(title&&slug) console.log(await handlers.create_event_type({title,slug})); };

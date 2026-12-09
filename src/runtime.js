@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 import * as tar from 'tar';
 import { beginPhase, endPhase, markReady } from './status.js';
+import { appendLog } from './logs.js';
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const assetsDir = [
@@ -96,8 +97,8 @@ async function copyDatabaseTemplate() {
 function run(command, args, options = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'], ...options });
-    child.stdout?.on('data', (chunk) => process.stdout.write(chunk));
-    child.stderr?.on('data', (chunk) => process.stderr.write(chunk));
+    child.stdout?.on('data', (chunk) => { appendLog(command, chunk); process.stdout.write(chunk); });
+    child.stderr?.on('data', (chunk) => { appendLog(command, chunk); process.stderr.write(chunk); });
     child.on('error', reject);
     child.on('exit', (code, signal) => {
       if (code === 0) resolve();
@@ -149,13 +150,11 @@ async function waitForNext() {
   throw new Error('Cal.diy server did not become ready within 60 seconds');
 }
 
-async function startNext(secrets) {
+function spawnNext(secrets) {
   const node = path.join(calcomDir, 'node', 'bin', 'node');
   const server = path.join(calcomDir, 'apps', 'web', 'server.js');
-  await fs.access(node);
-  await fs.access(server);
   const databaseUrl = `postgresql://postgres@127.0.0.1:${pgPort}/postgres`;
-  nextProcess = spawn(node, [server], {
+  const child = spawn(node, [server], {
     cwd: calcomDir,
     env: {
       ...process.env,
@@ -174,8 +173,30 @@ async function startNext(secrets) {
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  nextProcess.stdout?.on('data', (chunk) => process.stdout.write(chunk));
-  nextProcess.stderr?.on('data', (chunk) => process.stderr.write(chunk));
+  child.stdout?.on('data', (chunk) => { appendLog('nextjs', chunk); process.stdout.write(chunk); });
+  child.stderr?.on('data', (chunk) => { appendLog('nextjs', chunk); process.stderr.write(chunk); });
+  return child;
+}
+
+async function startNext(secrets) {
+  await fs.access(path.join(calcomDir, 'node', 'bin', 'node'));
+  await fs.access(path.join(calcomDir, 'apps', 'web', 'server.js'));
+  let attempts = 0;
+  const launch = () => {
+    if (stopping) return;
+    nextProcess = spawnNext(secrets);
+    nextProcess.on('exit', (code, signal) => {
+      if (stopping) return;
+      if (attempts >= 3) {
+        appendLog('nextjs', `exited (${code ?? signal}); automatic restart limit reached`);
+        return;
+      }
+      const delay = [1500, 3000, 4500][attempts++];
+      appendLog('nextjs', `exited (${code ?? signal}); restarting in ${delay}ms`);
+      setTimeout(launch, delay);
+    });
+  };
+  launch();
   await waitForNext();
 }
 

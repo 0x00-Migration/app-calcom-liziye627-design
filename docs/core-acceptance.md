@@ -35,7 +35,8 @@ Upstream: `calcom/cal.diy@ae027bb70e694e2d2c44569f398d6cbcee0389b1`
 
 - `/api/dopame/status` reports extraction, database template, PostgreSQL and Next.js phases with timing.
 - `/__status` and `/__acceptance` are served by the backend.
-- `scripts/e2e.mjs` passed 11/11 checks before and after restart: readiness, phases, pages, authentication, availability, event types, available slots, booking creation/details/reschedule/cancellation and booking listing.
+- `scripts/e2e.mjs` passed 11/11 checks before and after restart: readiness, phases, pages, logs, authentication, availability, event types, available slots, booking creation/details/reschedule/cancellation and booking listing.
+- Killing the Next.js process caused the supervisor to restart it; health stayed ready and `/__logs` recorded the restart.
 
 ## Known limitations
 
