@@ -46,7 +46,7 @@ All mutable data is under `ACDE_APP_DATA`: the database, extracted runtime and p
    - Reopen the booking, choose **Cancel**, enter a reason and confirm.
    - Expected: the new time is shown after rescheduling and the status changes to cancelled after cancellation.
 
-Full evidence is in `docs/core-acceptance.md` and `docs/images/`.
+Full evidence is in `docs/core-acceptance.md` and `docs/images/`. Quantified delivery, CI runtime evidence and the VM attempt are summarized in `docs/competitive-advantage.md`, `docs/adaptation-audit.md` and `docs/vm-validation.md`.
 
 ## New features
 
