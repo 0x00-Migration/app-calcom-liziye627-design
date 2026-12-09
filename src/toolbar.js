@@ -13,12 +13,34 @@ export function toolbarScript() {
       if (!response.ok) throw new Error(JSON.stringify(data));
       return data.result?.data?.json ?? data;
     };
+    const book = async (args) => {
+      const payload = {
+        eventTypeId: Number(args.eventTypeId), start: args.start, timeZone: args.timeZone || 'UTC', language: 'en', metadata: {},
+        responses: {name: args.name || 'Dopame Guest', email: args.email || 'guest@example.com', location: args.location || ''},
+        ...(args.bookingUid ? {rescheduleUid: args.bookingUid, rescheduledBy: args.email || 'guest@example.com'} : {})
+      };
+      const response = await fetch('/api/book/event',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+      const data = await response.json();
+      if (!response.ok) throw new Error(JSON.stringify(data));
+      return data;
+    };
     const handlers = {
       get_status: async () => ({ok:true,output:await (await fetch('/api/dopame/health')).json()}),
       list_event_types: async () => ({ok:true,output:await trpc('eventTypes/list','GET')}),
-      create_event_type: async (args) => ({ok:true,output:await trpc('eventTypesHeavy/create','POST',{title:args.title,slug:args.slug,length:args.length||30,hidden:false,locations:[]})}),
+      create_event_type: async (args) => ({ok:true,output:await trpc('eventTypesHeavy/create','POST',{title:args.title,slug:args.slug,length:args.length||30,hidden:false,locations:[],...(args.scheduleId?{scheduleId:Number(args.scheduleId)}:{})})}),
       create_availability_schedule: async (args) => ({ok:true,output:await trpc('availability/schedule.create','POST',{name:args.name})}),
-      list_bookings: async (args) => ({ok:true,output:await trpc('bookings/get','GET',{filters:{status:args.status||'upcoming'},limit:args.limit||20})})
+      list_bookings: async (args) => ({ok:true,output:await trpc('bookings/get','GET',{filters:{status:args.status||'upcoming'},limit:args.limit||20})}),
+      get_booking_details: async (args) => ({ok:true,output:await trpc('bookings/getBookingDetails','GET',{uid:args.bookingUid})}),
+      list_available_slots: async (args) => ({ok:true,output:await trpc('slots/getSchedule','GET',{startTime:args.startTime,endTime:args.endTime,eventTypeId:Number(args.eventTypeId),timeZone:args.timeZone||'UTC',...(args.bookingUid?{rescheduleUid:args.bookingUid}:{})})}),
+      create_booking: async (args) => ({ok:true,output:await book(args)}),
+      reschedule_booking: async (args) => ({ok:true,output:await book(args)}),
+      cancel_booking: async (args) => {
+        const csrf = await (await fetch('/api/csrf')).json();
+        const response = await fetch('/api/cancel',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({uid:args.bookingUid,csrfToken:csrf.csrfToken,cancellationReason:args.reason||'Cancelled by Dopame manager',skipCancellationReasonValidation:true})});
+        const data = await response.json();
+        if (!response.ok) throw new Error(JSON.stringify(data));
+        return data;
+      }
     };
     window.__dopameActions = handlers;
     import('acde:actions').then(({actions}) => { for (const [name,handler] of Object.entries(handlers)) actions.handle(name,handler); }).catch(() => {});

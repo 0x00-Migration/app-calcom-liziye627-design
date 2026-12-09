@@ -35,7 +35,7 @@ Upstream: `calcom/cal.diy@ae027bb70e694e2d2c44569f398d6cbcee0389b1`
 
 - `/api/dopame/status` reports extraction, database template, PostgreSQL and Next.js phases with timing.
 - `/__status` and `/__acceptance` are served by the backend.
-- `scripts/e2e.mjs` passed 7/7 checks before and after restart: readiness, phases, pages, authentication, event type creation/listing, availability creation and booking listing.
+- `scripts/e2e.mjs` passed 11/11 checks before and after restart: readiness, phases, pages, authentication, availability, event types, available slots, booking creation/details/reschedule/cancellation and booking listing.
 
 ## Known limitations
 

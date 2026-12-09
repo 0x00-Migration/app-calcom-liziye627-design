@@ -58,7 +58,7 @@ Full evidence is in `docs/core-acceptance.md` and `docs/images/`.
 ## Manager AI
 
 - **Operable:** the upstream UI uses named form fields, buttons, links and dialogs. The gateway health state is exposed as text.
-- **Callable:** `get_status`, `list_event_types`, `create_event_type`, `create_availability_schedule` and `list_bookings`.
+- **Callable:** `get_status`, `list_event_types`, `create_event_type`, `create_availability_schedule`, `list_bookings`, `get_booking_details`, `list_available_slots`, `create_booking`, `reschedule_booking` and `cancel_booking`.
 
 ## AI tools
 
