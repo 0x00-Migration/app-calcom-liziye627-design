@@ -9,6 +9,11 @@ const upstream = http.createServer((request, response) => {
     response.end();
     return;
   }
+  if (request.url === '/redirect-prefix') {
+    response.writeHead(302, { location: `http://127.0.0.1:${upstream.address().port}.example.com/target` });
+    response.end();
+    return;
+  }
   if (request.url === '/cookie') {
     response.writeHead(200, { 'set-cookie': 'session=abc; Path=/; Secure; HttpOnly' });
     response.end('ok');
@@ -89,6 +94,10 @@ try {
   const redirect = await proxyRequest(new Request('http://acde.local/redirect'), port);
   assert.equal(redirect.status, 302);
   assert.equal(redirect.headers.get('location'), 'http://acde.local/target');
+
+  const redirectPrefix = await proxyRequest(new Request('http://acde.local/redirect-prefix'), port);
+  assert.equal(redirectPrefix.status, 302);
+  assert.equal(redirectPrefix.headers.get('location'), `http://127.0.0.1:${port}.example.com/target`);
 
   const cookie = await proxyRequest(new Request('http://acde.local/cookie'), port);
   assert.equal(cookie.headers.get('set-cookie'), 'session=abc; Path=/; HttpOnly');

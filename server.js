@@ -1,5 +1,5 @@
 import { proxyRequest } from './src/proxy.js';
-import { startRuntime, stopRuntime } from './src/runtime.js';
+import { getRuntimeError, isRuntimeReady, startRuntime, stopRuntime } from './src/runtime.js';
 import { toolbarScript } from './src/toolbar.js';
 import { acceptancePage, statusPage } from './src/pages.js';
 import { getStartupStatus } from './src/status.js';
@@ -15,8 +15,18 @@ const runtimePromise = startRuntime().then((value) => {
   console.error('[calcom] runtime startup failed:', runtimeError);
 });
 
-process.once('SIGTERM', () => { void stopRuntime().finally(() => process.exit(0)); });
-process.once('SIGINT', () => { void stopRuntime().finally(() => process.exit(0)); });
+async function shutdown(signal) {
+  try {
+    await stopRuntime();
+    process.exit(0);
+  } catch (error) {
+    console.error(`[calcom] shutdown after ${signal} failed:`, error);
+    process.exit(1);
+  }
+}
+
+process.once('SIGTERM', () => { void shutdown('SIGTERM'); });
+process.once('SIGINT', () => { void shutdown('SIGINT'); });
 
 function bootPage(message) {
   const safeMessage = message.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -41,7 +51,11 @@ export default {
     if (url.pathname === '/__logs') return new Response(logsText(), { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
     if (url.pathname === '/api/dopame/status') return Response.json(getStartupStatus(), { headers: { 'cache-control': 'no-store' } });
     if (url.pathname === '/api/dopame/health') {
-      if (runtimeError) return Response.json({ ready: false, error: runtimeError }, { status: 503 });
+      const error = runtimeError || getRuntimeError();
+      if (error) return Response.json({ ready: false, error }, { status: 503 });
+      if (runtime && !isRuntimeReady()) {
+        return Response.json({ ready: false, status: 'unavailable', error: 'Cal.diy runtime is not ready' }, { status: 503 });
+      }
       if (runtime) return Response.json({ ready: true, nextPort: runtime.nextPort, pgPort: runtime.pgPort });
       return Response.json({ ready: false, status: 'starting' });
     }
@@ -58,6 +72,10 @@ export default {
         return bootPage(runtimeError);
       }
       return Response.json({ error: 'Cal.diy is starting' }, { status: 503, headers: { 'retry-after': '1' } });
+    }
+
+    if (runtime && !isRuntimeReady()) {
+      return Response.json({ error: getRuntimeError() || 'Cal.diy is restarting' }, { status: 503, headers: { 'retry-after': '1' } });
     }
 
     return proxyRequest(request, runtime.nextPort);

@@ -56,10 +56,16 @@ export async function proxyRequest(request, upstreamPort) {
     ) return;
     if (lower === 'location') {
       const upstreamOrigins = [`http://127.0.0.1:${upstreamPort}`, 'http://acde.local'];
-      const matchedOrigin = upstreamOrigins.find((origin) => value.startsWith(origin));
-      headers.set('location', matchedOrigin
-        ? `${incomingUrl.origin}${value.slice(matchedOrigin.length)}`
-        : value);
+      let location = value;
+      try {
+        const parsed = new URL(value, incomingUrl);
+        if (upstreamOrigins.includes(parsed.origin)) {
+          location = `${incomingUrl.origin}${parsed.pathname}${parsed.search}${parsed.hash}`;
+        }
+      } catch {
+        // Preserve malformed upstream Location values unchanged.
+      }
+      headers.set('location', location);
       return;
     }
     headers.append(key, value);

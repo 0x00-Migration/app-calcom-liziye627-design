@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export MSYS_NO_PATHCONV=1
 
 name="ci-calcom-$$"
 volume="${name}-data"
-port=3057
-evidence=".acde/evidence/runtime-e2e.log"
+port="${RUNTIME_PORT:-$(node -e 'const net=require("node:net");const server=net.createServer();server.listen(0,"127.0.0.1",()=>{console.log(server.address().port);server.close();});')}"
+evidence=".acde/evidence/runtime-e2e-${name}.log"
 mkdir -p .acde/evidence
 : > "$evidence"
 
@@ -20,7 +21,7 @@ cleanup() {
 trap cleanup EXIT
 
 docker run --rm -v "$volume:/data" node:22-bookworm chown -R node:node /data
-docker run -d --name "$name" --user node -p "${port}:${port}" \
+docker run -d --name "$name" --user node -p "127.0.0.1:${port}:${port}" \
   -v "$PWD/.acde/backend:/app:ro" -v "$volume:/data" \
   -e ACDE_APP_DATA=/data -e ACDE_APP_SOCKETS=/tmp/sockets -e ACDE_APP_ID=calcom -e PORT=3000 \
   node:22-bookworm node --require /app/acde-listen.js /app/server.js
